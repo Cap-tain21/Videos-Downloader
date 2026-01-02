@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Videos Download - Free Video Downloader</title>
+    <meta name="description" content="Free video downloader for YouTube, Facebook, Instagram & more. Download in MP4, MP3 formats.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset and Base Styles */
+        :root {
+            --primary-color: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary-color: #4CAF50;
+            --secondary-dark: #2E7D32;
+            --text-color: #333;
+            --bg-color: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header & Branding */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .brand-logo {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--white);
+            letter-spacing: -1px;
+            text-decoration: none;
+        }
+
+        .brand-logo span {
+            color: var(--secondary-color);
+        }
+
+        .free-badge {
+            background-color: var(--secondary-color);
+            color: var(--white);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            vertical-align: middle;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        /* Language Menu */
+        .language-menu {
+            position: relative;
+            z-index: 1000;
+        }
+
+        .menu-toggle {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle:hover, .menu-toggle:focus {
+            background: rgba(255, 255, 255, 0.3);
+            outline: none;
+        }
+
+        .menu-line {
+            width: 20px;
+            height: 2px;
+            background: white;
+            border-radius: 1px;
+            transition: all 0.3s;
+        }
+
+        .menu-toggle.active .menu-line:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .menu-toggle.active .menu-line:nth-child(2) { opacity: 0; }
+        .menu-toggle.active .menu-line:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        .language-dropdown {
+            position: absolute;
+            top: 120%;
+            right: 0;
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .language-dropdown.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .language-header {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            background: #f8f9fa;
+            color: #666;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .language-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .language-option {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: var(--text-color);
+            transition: background 0.2s;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .language-option:hover { background: #f0f7ff; }
+        .language-option.selected { background: #e3f2fd; color: var(--primary-color); font-weight: 600; }
+        .language-flag { margin-right: 12px; font-size: 1.2rem; }
+
+        /* Main Container */
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            flex: 1;
+        }
+
+        /* Downloader Card */
+        .downloader-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        .url-input-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 18px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            transition: all 0.3s;
+            padding-left: 50px;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.1);
+        }
+
+        .url-input.error { border-color: #dc3545; }
+        .error-message {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .url-icon {
+            position: absolute;
+            left: 18px;
+            top: 22px;
+            color: #999;
+            font-size: 1.2rem;
+        }
+
+        .download-btn {
+            background: linear-gradient(to right, var(--secondary-color), var(--secondary-dark));
+            color: var(--white);
+            border: none;
+            padding: 18px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(50, 50, 93, 0.1), 0 3px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .download-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Supported Platforms */
+        .platforms-section {
+            margin-top: 2.5rem;
+            text-align: center;
+        }
+
+        .platforms-title {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .platforms-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .platform-badge {
+            background: #f1f8ff;
+            border: 1px solid #d1e3ff;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .platform-badge:hover { background: #e1efff; transform: translateY(-2px); }
+
+        /* Loading & Results */
+        .loading-container {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--secondary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .results-container {
+            display: none;
+            animation: slideDown 0.5s ease;
+        }
+
+        .video-info-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .video-header {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 2rem;
+        }
+
+        .video-thumbnail {
+            width: 220px;
+            height: 125px; /* 16:9 Aspect Ratio */
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            background-color: #ddd;
+        }
+
+        .video-details { flex: 1; }
+        .video-title { font-size: 1.4rem; margin-bottom: 0.8rem; color: #2c3e50; line-height: 1.3; }
+        .video-meta { color: #666; font-size: 0.95rem; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 8px; }
+
+        .formats-title { font-size: 1.2rem; margin-bottom: 1rem; color: #2c3e50; font-weight: 700; }
+        
+        .format-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .format-btn {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .format-btn:hover {
+            background: #e8f5e9;
+            border-color: var(--secondary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .format-resolution { font-weight: 800; color: #2c3e50; font-size: 1.1rem; margin-bottom: 4px; }
+        .format-details { color: #666; font-size: 0.85rem; }
+        .format-badge { 
+            display: inline-block; 
+            background: var(--primary-color); 
+            color: white; 
+            font-size: 0.7rem; 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            margin-left: 5px; 
+            vertical-align: text-top;
+        }
+
+        /* Features Section */
+        .features-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .feature-card {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover { transform: translateY(-5px); }
+        .feature-icon { font-size: 2.5rem; color: var(--secondary-color); margin-bottom: 1.2rem; }
+        .feature-title { font-size: 1.25rem; margin-bottom: 0.8rem; color: #2c3e50; }
+        .feature-desc { color: #666; font-size: 0.95rem; line-height: 1.5; }
+
+        /* Footer */
+        .footer {
+            background: #23272b;
+            color: #adb5bd;
+            padding: 3rem 1.5rem 1.5rem;
+            margin-top: auto;
+            text-align: center;
+        }
+
+        .footer-content { max-width: 1000px; margin: 0 auto; }
+        .footer h3 { color: var(--white); margin-bottom: 0.5rem; }
+        .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin: 2rem 0; }
+        .footer-link { color: #adb5bd; text-decoration: none; transition: color 0.3s; font-size: 0.95rem; }
+        .footer-link:hover { color: var(--white); }
+        .copyright { font-size: 0.85rem; border-top: 1px solid #343a40; padding-top: 1.5rem; margin-top: 1.5rem; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .brand-logo { font-size: 1.5rem; }
+            .header-content { flex-direction: column; gap: 15px; }
+            .language-menu { position: absolute; top: 20px; right: 20px; }
+            .video-header { flex-direction: column; text-align: center; gap: 1rem; }
+            .video-thumbnail { width: 100%; max-width: 350px; margin: 0 auto; height: auto; aspect-ratio: 16/9; }
+            .video-meta { justify-content: center; }
+            .container { padding: 0 1rem; margin-top: 1.5rem; }
+            .downloader-card { padding: 1.5rem; }
+        }
+
+        /* RTL Support */
+        [dir="rtl"] { text-align: right; }
+        [dir="rtl"] .url-input { padding: 18px 20px 18px 50px; }
+        [dir="rtl"] .url-icon { left: auto; right: 18px; }
+        [dir="rtl"] .language-flag { margin-right: 0; margin-left: 12px; }
+        [dir="rtl"] .language-dropdown { right: auto; left: 0; }
+        [dir="rtl"] .language-header { text-align: right; }
+        [dir="rtl"] .language-option { text-align: right; }
+        [dir="rtl"] .free-badge { margin-left: 0; margin-right: 15px; }
+        [dir="rtl"] .download-btn i { margin-right: 0; margin-left: 8px; }
+        [dir="rtl"] .video-meta { flex-direction: row-reverse; justify-content: flex-end; }
+        
+        @media (max-width: 768px) {
+            [dir="rtl"] .language-menu { right: auto; left: 20px; }
+            [dir="rtl"] .video-meta { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="language-menu">
+                <button class="menu-toggle" id="menuToggle" aria-label="Switch Language">
+                    <span class="menu-line"></span>
+                    <span class="menu-line"></span>
+                    <span class="menu-line"></span>
+                </button>
+                
+                <div class="language-dropdown" id="languageDropdown">
+                    <div class="language-header" data-translate="selectLanguage">Select Language</div>
+                    <div class="language-list">
+                        <button class="language-option selected" onclick="VideoDownloader.changeLanguage('en')">
+                            <span class="language-flag">🇺🇸</span> English
+                        </button>
+                        <button class="language-option" onclick="VideoDownloader.changeLanguage('hi')">
+                            <span class="language-flag">🇮🇳</span> हिन्दी
+                        </button>
+                        <button class="language-option" onclick="VideoDownloader.changeLanguage('bn')">
+                            <span class="language-flag">🇧🇩</span> বাংলা
+                        </button>
+                        <button class="language-option" onclick="VideoDownloader.changeLanguage('ur')">
+                            <span class="language-flag">🇵🇰</span> اردو
+                        </button>
+                        <button class="language-option" onclick="VideoDownloader.changeLanguage('ar')">
+                            <span class="language-flag">🇸🇦</span> العربية
+                        </button>
+                        <button class="language-option" onclick="VideoDownloader.changeLanguage('pt-br')">
+                            <span class="language-flag">🇧🇷</span> Português
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="brand-container">
+                <a href="#" class="brand-logo">Videos<span>Download</span></a>
+                <div class="free-badge">
+                    <i class="fas fa-check-circle"></i> <span data-translate="freeBadge">Free</span>
+                </div>
+            </div>
+            
+            <div style="width: 40px;" class="desktop-spacer"></div>
+        </div>
+        <p class="tagline" data-translate="tagline">Free video downloader for YouTube, Facebook, Instagram & more</p>
+    </header>
+
+    <main class="container">
+        <section class="downloader-card">
+            <h2 class="card-title" data-translate="cardTitle">Download Videos in 3 Easy Steps</h2>
+            
+            <div class="url-input-container">
+                <div class="url-icon"><i class="fas fa-link"></i></div>
+                <input type="text" class="url-input" id="urlInput" 
+                       placeholder="Paste video URL here (e.g., https://www.youtube.com/watch?v=...)" 
+                       autocomplete="off">
+                <div class="error-message" id="errorMessage" data-translate="errorInvalidUrl">Please enter a valid video URL</div>
+            </div>
+            
+            <button class="download-btn" id="downloadBtn">
+                <i class="fas fa-download"></i> <span data-translate="downloadBtn">Get Download Options</span>
+            </button>
+            
+            <div class="platforms-section">
+                <p class="platforms-title" data-translate="platformsTitle">Supported Platforms</p>
+                <div class="platforms-container">
+                    <div class="platform-badge"><i class="fab fa-youtube"></i> YouTube</div>
+                    <div class="platform-badge"><i class="fab fa-facebook"></i> Facebook</div>
+                    <div class="platform-badge"><i class="fab fa-instagram"></i> Instagram</div>
+                    <div class="platform-badge"><i class="fab fa-twitter"></i> Twitter</div>
+                    <div class="platform-badge"><i class="fab fa-tiktok"></i> TikTok</div>
+                    <div class="platform-badge"><i class="fas fa-globe"></i> 100+ Sites</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="loading-container" id="loadingContainer">
+            <div class="loading-spinner"></div>
+            <p class="loading-text" data-translate="loadingText">Fetching video information...</p>
+        </div>
+
+        <section class="results-container" id="resultsContainer">
+            <div class="video-info-card">
+                <div class="video-header">
+                    <img src="" alt="Video Thumbnail" class="video-thumbnail" id="videoThumbnail">
+                    <div class="video-details">
+                        <h3 class="video-title" id="videoTitle">Video Title</h3>
+                        <div class="video-meta">
+                            <i class="far fa-clock"></i> <span id="videoDuration">--:--</span>
+                        </div>
+                        <div class="video-meta">
+                            <i class="fas fa-video"></i> <span id="videoSource">YouTube</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <h4 class="formats-title" data-translate="formatsTitle">Available Formats</h4>
+                <div class="format-options" id="formatOptions">
+                    </div>
+            </div>
+        </section>
+
+        <section class="features-section">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                <h3 class="feature-title" data-translate="feature1Title">Fast & Free</h3>
+                <p class="feature-desc" data-translate="feature1Desc">Download videos quickly without any cost. No registration or account needed.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                <h3 class="feature-title" data-translate="feature2Title">Safe & Secure</h3>
+                <p class="feature-desc" data-translate="feature2Desc">Your privacy is protected. We don't store your data or download history.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
+                <h3 class="feature-title" data-translate="feature3Title">Multiple Formats</h3>
+                <p class="feature-desc" data-translate="feature3Desc">Download in MP4, MP3, and other formats with various quality options.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+                <h3 class="feature-title" data-translate="feature4Title">Cross-Platform</h3>
+                <p class="feature-desc" data-translate="feature4Desc">Works on all devices - PC, Mac, iPhone, Android - without any app.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <h3 data-translate="footerTitle">Videos Download</h3>
+            <p data-translate="footerTagline">Free video downloader for personal use</p>
+            
+            <div class="footer-links">
+                <a href="#" class="footer-link" data-translate="termsLink">Terms of Service</a>
+                <a href="#" class="footer-link" data-translate="privacyLink">Privacy Policy</a>
+                <a href="#" class="footer-link" data-translate="disclaimerLink">Disclaimer</a>
+                <a href="#" class="footer-link" data-translate="contactLink">Contact</a>
+            </div>
+            
+            <p class="copyright" data-translate="copyrightText">
+                © 2023 Videos Download. This tool is for educational purposes only. Only download videos you own or have permission to use.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        const VideoDownloader = {
+            currentLanguage: 'en',
+            API_BASE_URL: 'http://127.0.0.1:8000', // Points to your Real Python Backend
+            
+            translations: {
+                en: {
+                    selectLanguage: 'Select Language',
+                    tagline: 'Free video downloader for YouTube, Facebook, Instagram & more',
+                    freeBadge: 'Free',
+                    cardTitle: 'Download Videos in 3 Easy Steps',
+                    urlPlaceholder: 'Paste video URL here (e.g., https://www.youtube.com/watch?v=...)',
+                    downloadBtn: 'Get Download Options',
+                    platformsTitle: 'Supported Platforms',
+                    loadingText: 'Fetching video information...',
+                    formatsTitle: 'Available Formats',
+                    errorInvalidUrl: 'Please enter a valid video URL',
+                    feature1Title: 'Fast & Free',
+                    feature1Desc: 'Download videos quickly without any cost. No registration or account needed.',
+                    feature2Title: 'Safe & Secure',
+                    feature2Desc: 'Your privacy is protected. We don\'t store your data or download history.',
+                    feature3Title: 'Multiple Formats',
+                    feature3Desc: 'Download in MP4, MP3, and other formats with various quality options.',
+                    feature4Title: 'Cross-Platform',
+                    feature4Desc: 'Works on all devices - PC, Mac, iPhone, Android - without any app.',
+                    footerTitle: 'Videos Download',
+                    footerTagline: 'Free video downloader for personal use',
+                    termsLink: 'Terms of Service',
+                    privacyLink: 'Privacy Policy',
+                    disclaimerLink: 'Disclaimer',
+                    contactLink: 'Contact',
+                    copyrightText: '© 2023 Videos Download. This tool is for educational purposes only. Only download videos you own or have permission to use.'
+                },
+                hi: {
+                    selectLanguage: 'भाषा चुने',
+                    tagline: 'YouTube, Facebook, Instagram और अधिक के लिए मुफ्त वीडियो डाउनलोडर',
+                    freeBadge: 'मुफ्त',
+                    cardTitle: '3 आसान चरणों में वीडियो डाउनलोड करें',
+                    urlPlaceholder: 'वीडियो URL यहाँ पेस्ट करें...',
+                    downloadBtn: 'डाउनलोड विकल्प प्राप्त करें',
+                    platformsTitle: 'समर्थित प्लेटफॉर्म',
+                    loadingText: 'वीडियो जानकारी प्राप्त की जा रही है...',
+                    formatsTitle: 'उपलब्ध प्रारूप',
+                    errorInvalidUrl: 'कृपया एक वैध वीडियो URL दर्ज करें',
+                    feature1Title: 'तेज़ और मुफ्त',
+                    feature1Desc: 'बिना किसी लागत के तेजी से वीडियो डाउनलोड करें। पंजीकरण या खाता आवश्यक नहीं।',
+                    feature2Title: 'सुरक्षित और सुरक्षित',
+                    feature2Desc: 'आपकी गोपनीयता सुरक्षित है। हम आपका डेटा या डाउनलोड इतिहास संग्रहीत नहीं करते हैं।',
+                    feature3Title: 'कई प्रारूप',
+                    feature3Desc: 'विभिन्न गुणवत्ता विकल्पों के साथ MP4, MP3 और अन्य प्रारूपों में डाउनलोड करें।',
+                    feature4Title: 'क्रॉस-प्लेटफॉर्म',
+                    feature4Desc: 'किसी ऐप के बिना सभी उपकरणों पर काम करता है - पीसी, मैक, आईफोन, एंड्रॉइड।',
+                    footerTitle: 'वीडियो डाउनलोड',
+                    footerTagline: 'व्यक्तिगत उपयोग के लिए मुफ्त वीडियो डाउनलोडर',
+                    termsLink: 'सेवा की शर्तें',
+                    privacyLink: 'गोपनीयता नीति',
+                    disclaimerLink: 'अस्वीकरण',
+                    contactLink: 'संपर्क करें',
+                    copyrightText: '© 2023 वीडियो डाउनलोड। यह उपकरण केवल शैक्षिक उद्देश्यों के लिए है।'
+                },
+                bn: {
+                    selectLanguage: 'ভাষা নির্বাচন করুন',
+                    tagline: 'YouTube, Facebook, Instagram এবং আরও অনেক কিছুর জন্য বিনামূল্যের ভিডিও ডাউনলোডার',
+                    freeBadge: 'বিনামূল্যে',
+                    cardTitle: '3 টি সহজ ধাপে ভিডিও ডাউনলোড করুন',
+                    urlPlaceholder: 'ভিডিও URL এখানে পেস্ট করুন...',
+                    downloadBtn: 'ডাউনলোড বিকল্প পান',
+                    platformsTitle: 'সমর্থিত প্ল্যাটফর্ম',
+                    loadingText: 'ভিডিও তথ্য আনয়ন করা হচ্ছে...',
+                    formatsTitle: 'উপলব্ধ ফরম্যাট',
+                    errorInvalidUrl: 'অনুগ্রহ করে একটি বৈধ ভিডিও URL লিখুন',
+                    feature1Title: 'দ্রুত এবং বিনামূল্যে',
+                    feature1Desc: 'কোনও খরচ ছাড়াই দ্রুত ভিডিও ডাউনলোড করুন। নিবন্ধন বা অ্যাকাউন্টের প্রয়োজন নেই।',
+                    feature2Title: 'নিরাপদ এবং সুরক্ষিত',
+                    feature2Desc: 'আপনার গোপনীয়তা সুরক্ষিত। আমরা আপনার ডেটা সংরক্ষণ করি না।',
+                    feature3Title: 'একাধিক ফরম্যাট',
+                    feature3Desc: 'MP4, MP3 এবং অন্যান্য ফরম্যাটে ডাউনলোড করুন।',
+                    feature4Title: 'ক্রস-প্ল্যাটফর্ম',
+                    feature4Desc: 'কোনও অ্যাপ ছাড়াই সমস্ত ডিভাইসে কাজ করে - পিসি, ম্যাক, আইফোন, অ্যান্ড্রয়েড।',
+                    footerTitle: 'ভিডিও ডাউনলোড',
+                    footerTagline: 'ব্যক্তিগত ব্যবহারের জন্য বিনামূল্যের ভিডিও ডাউনলোডার',
+                    termsLink: 'সেবা শর্তাবলী',
+                    privacyLink: 'গোপনীয়তা নীতি',
+                    disclaimerLink: 'দাবিত্যাগ',
+                    contactLink: 'যোগাযোগ',
+                    copyrightText: '© 2023 ভিডিও ডাউনলোড। এই টুলটি শুধুমাত্র শিক্ষাগত উদ্দেশ্যে।'
+                },
+                ur: {
+                    selectLanguage: 'زبان منتخب کریں',
+                    tagline: 'YouTube، Facebook، Instagram اور مزید کے لیے مفت ویڈیو ڈاؤن لوڈر',
+                    freeBadge: 'مفت',
+                    cardTitle: '3 آسان مراحل میں ویڈیوز ڈاؤن لوڈ کریں',
+                    urlPlaceholder: 'ویڈیو URL یہاں پیسٹ کریں...',
+                    downloadBtn: 'ڈاؤن لوڈ اختیارات حاصل کریں',
+                    platformsTitle: 'سپورٹڈ پلیٹ فارمز',
+                    loadingText: 'ویڈیو کی معلومات حاصل کی جا رہی ہیں...',
+                    formatsTitle: 'دستیاب فارمیٹس',
+                    errorInvalidUrl: 'براہ کرم ایک درست ویڈیو URL درج کریں',
+                    feature1Title: 'تیز اور مفت',
+                    feature1Desc: 'بغیر کسی لاگت کے تیزی سے ویڈیوز ڈاؤن لوڈ کریں۔ رجسٹریشن یا اکاؤنٹ کی ضرورت نہیں ہے۔',
+                    feature2Title: 'محفوظ اور محفوظ',
+                    feature2Desc: 'آپ کی رازداری محفوظ ہے۔ ہم آپ کا ڈیٹا ذخیرہ نہیں کرتے ہیں۔',
+                    feature3Title: 'متعدد فارمیٹس',
+                    feature3Desc: 'MP4، MP3 اور دیگر فارمیٹس میں مختلف معیار کے اختیارات کے ساتھ ڈاؤن لوڈ کریں۔',
+                    feature4Title: 'کراس پلیٹ فارم',
+                    feature4Desc: 'کسی بھی ایپ کے بغیر تمام ڈیوائسز پر کام کرتا ہے - پی سی، میک، آئی فون، اینڈرائڈ۔',
+                    footerTitle: 'ویڈیو ڈاؤن لوڈ',
+                    footerTagline: 'ذاتی استعمال کے لیے مفت ویڈیو ڈاؤن لوڈر',
+                    termsLink: 'سروس کی شرائط',
+                    privacyLink: 'پرائیویسی پالیسی',
+                    disclaimerLink: 'ڈس کلیمر',
+                    contactLink: 'رابطہ کریں',
+                    copyrightText: '© 2023 ویڈیو ڈاؤن لوڈ۔ یہ ٹول صرف تعلیمی مقاصد کے لیے ہے۔'
+                },
+                ar: {
+                    selectLanguage: 'اختار اللغة',
+                    tagline: 'أداة تحميل فيديو مجانية لـ YouTube و Facebook والمزيد',
+                    freeBadge: 'مجانا',
+                    cardTitle: 'تحميل الفيديوهات في 3 خطوات سهلة',
+                    urlPlaceholder: 'الصق رابط الفيديو هنا...',
+                    downloadBtn: 'عرض خيارات التحميل',
+                    platformsTitle: 'المنصات المدعومة',
+                    loadingText: 'جاري جلب معلومات الفيديو...',
+                    formatsTitle: 'التنسيقات المتاحة',
+                    errorInvalidUrl: 'يرجى إدخال رابط فيديو صحيح',
+                    feature1Title: 'سريع ومجاني',
+                    feature1Desc: 'قم بتنزيل مقاطع الفيديو بسرعة بدون أي تكلفة. لا حاجة للتسجيل.',
+                    feature2Title: 'آمن ومحمي',
+                    feature2Desc: 'خصوصيتك محمية. نحن لا نخزن بياناتك أو سجل التنزيلات.',
+                    feature3Title: 'تنسيقات متعددة',
+                    feature3Desc: 'قم بالتنزيل بتنسيقات MP4 و MP3 وغيرها مع خيارات جودة متنوعة.',
+                    feature4Title: 'متعدد المنصات',
+                    feature4Desc: 'يعمل على جميع الأجهزة - الكمبيوتر، آيفون، أندرويد - بدون أي تطبيق.',
+                    footerTitle: 'تحميل الفيديوهات',
+                    footerTagline: 'تحميل مجاني للاستخدام الشخصي',
+                    termsLink: 'شروط الخدمة',
+                    privacyLink: 'سياسة الخصوصية',
+                    disclaimerLink: 'إخلاء المسؤولية',
+                    contactLink: 'اتصل بنا',
+                    copyrightText: '© 2023 تحميل الفيديوهات. هذه الأداة للأغراض التعليمية فقط.'
+                },
+                "pt-br": {
+                    selectLanguage: 'Selecione o Idioma',
+                    tagline: 'Baixador de vídeo grátis para YouTube, Facebook, Instagram e mais',
+                    freeBadge: 'Grátis',
+                    cardTitle: 'Baixe vídeos em 3 passos fáceis',
+                    urlPlaceholder: 'Cole o URL do vídeo aqui (ex: https://...)',
+                    downloadBtn: 'Obter opções de download',
+                    platformsTitle: 'Plataformas Suportadas',
+                    loadingText: 'Buscando informações do vídeo...',
+                    formatsTitle: 'Formatos Disponíveis',
+                    errorInvalidUrl: 'Por favor, insira um URL de vídeo válido',
+                    feature1Title: 'Rápido e Grátis',
+                    feature1Desc: 'Baixe vídeos rapidamente sem custos. Sem registro ou conta necessária.',
+                    feature2Title: 'Seguro e Protegido',
+                    feature2Desc: 'Sua privacidade está protegida. Não armazenamos seus dados.',
+                    feature3Title: 'Múltiplos Formatos',
+                    feature3Desc: 'Baixe em MP4, MP3 e outros formatos com várias opções de qualidade.',
+                    feature4Title: 'Multi-plataforma',
+                    feature4Desc: 'Funciona em todos os dispositivos - PC, Mac, iPhone, Android - sem app.',
+                    footerTitle: 'Videos Download',
+                    footerTagline: 'Baixador de vídeo grátis para uso pessoal',
+                    termsLink: 'Termos de Serviço',
+                    privacyLink: 'Política de Privacidade',
+                    disclaimerLink: 'Aviso Legal',
+                    contactLink: 'Contato',
+                    copyrightText: '© 2023 Videos Download. Esta ferramenta é apenas para fins educacionais.'
+                }
+            },
+
+            init() {
+                this.setupEventListeners();
+                this.updateUI();
+            },
+
+            setupEventListeners() {
+                // Menu Toggle
+                document.getElementById('menuToggle').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const menu = document.getElementById('languageDropdown');
+                    const toggle = document.getElementById('menuToggle');
+                    menu.classList.toggle('active');
+                    toggle.classList.toggle('active');
+                });
+
+                // Close menu when clicking outside
+                document.addEventListener('click', (e) => {
+                    const menu = document.getElementById('languageDropdown');
+                    const toggle = document.getElementById('menuToggle');
+                    if (!menu.contains(e.target) && !toggle.contains(e.target)) {
+                        menu.classList.remove('active');
+                        toggle.classList.remove('active');
+                    }
+                });
+
+                // Download Button
+                document.getElementById('downloadBtn').addEventListener('click', () => {
+                    this.handleDownload();
+                });
+
+                // Enter Key in Input
+                document.getElementById('urlInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.handleDownload();
+                });
+
+                // Clear error on input
+                document.getElementById('urlInput').addEventListener('input', () => {
+                    const input = document.getElementById('urlInput');
+                    const error = document.getElementById('errorMessage');
+                    input.classList.remove('error');
+                    error.style.display = 'none';
+                });
+            },
+
+            changeLanguage(lang) {
+                this.currentLanguage = lang;
+                
+                // Update RTL/LTR
+                const dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
+                document.documentElement.setAttribute('dir', dir);
+                document.documentElement.setAttribute('lang', lang);
+
+                // Update Selection in Menu
+                document.querySelectorAll('.language-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                event.currentTarget.classList.add('selected');
+
+                // Close Menu
+                document.getElementById('languageDropdown').classList.remove('active');
+                document.getElementById('menuToggle').classList.remove('active');
+
+                this.updateUI();
+            },
+
+            updateUI() {
+                const t = this.translations[this.currentLanguage];
+                
+                // Update simple text elements
+                document.querySelectorAll('[data-translate]').forEach(el => {
+                    const key = el.getAttribute('data-translate');
+                    if (t[key]) el.textContent = t[key];
+                });
+
+                // Update Placeholder
+                document.getElementById('urlInput').placeholder = t.urlPlaceholder;
+            },
+
+            async handleDownload() {
+                const input = document.getElementById('urlInput');
+                const url = input.value.trim();
+                const error = document.getElementById('errorMessage');
+                const loading = document.getElementById('loadingContainer');
+                const results = document.getElementById('resultsContainer');
+                const btn = document.getElementById('downloadBtn');
+                
+                // Simple validation
+                if (!url || !url.includes('.')) {
+                    input.classList.add('error');
+                    error.style.display = 'block';
+                    return;
+                }
+
+                // UI State: Loading
+                loading.style.display = 'block';
+                results.style.display = 'none';
+                btn.disabled = true;
+
+                try {
+                    // 1. CALL THE REAL PYTHON BACKEND
+                    const response = await fetch(`${this.API_BASE_URL}/info`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ url: url })
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => ({}));
+                        throw new Error(errorData.detail || 'Failed to fetch video info');
+                    }
+
+                    const data = await response.json();
+                    
+                    // 2. RENDER REAL RESULTS
+                    this.showResults(data, url);
+
+                } catch (err) {
+                    console.error(err);
+                    error.textContent = "Error: " + (err.message || "Could not connect to server. Is server.py running?");
+                    error.style.display = 'block';
+                    input.classList.add('error');
+                } finally {
+                    loading.style.display = 'none';
+                    btn.disabled = false;
+                }
+            },
+
+            showResults(data, originalUrl) {
+                const results = document.getElementById('resultsContainer');
+                const titleEl = document.getElementById('videoTitle');
+                const thumbEl = document.getElementById('videoThumbnail');
+                const durationEl = document.getElementById('videoDuration');
+                const formatsContainer = document.getElementById('formatOptions');
+
+                // Fill Real Data
+                titleEl.textContent = data.title;
+                thumbEl.src = data.thumbnail;
+                durationEl.textContent = this.formatDuration(data.duration);
+                
+                // Clear previous results
+                formatsContainer.innerHTML = '';
+
+                // Handle no formats
+                if (!data.formats || data.formats.length === 0) {
+                    formatsContainer.innerHTML = '<p style="text-align:center; col-span:3;">No downloadable formats found.</p>';
+                    results.style.display = 'block';
+                    return;
+                }
+
+                // Generate Real Buttons
+                data.formats.forEach(fmt => {
+                    const btn = document.createElement('a');
+                    btn.className = 'format-btn';
+                    
+                    // REAL DOWNLOAD LINK
+                    const downloadUrl = `${this.API_BASE_URL}/download?url=${encodeURIComponent(originalUrl)}&format_id=${fmt.id}`;
+                    btn.href = downloadUrl;
+                    btn.target = "_blank"; // Download in new tab
+
+                    // Icon determination
+                    const isVideo = fmt.resolution && fmt.resolution !== 'audio only';
+                    const icon = isVideo ? 'HD' : '🎵';
+                    const resolutionText = fmt.resolution || 'Audio Only';
+
+                    btn.innerHTML = `
+                        <div class="format-resolution">
+                            ${resolutionText} <span class="format-badge">${fmt.ext.toUpperCase()}</span>
+                        </div>
+                        <div class="format-details">${fmt.size} MB | ${icon}</div>
+                    `;
+                    
+                    formatsContainer.appendChild(btn);
+                });
+
+                results.style.display = 'block';
+                
+                // Scroll to results
+                results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            },
+
+            formatDuration(seconds) {
+                if (!seconds) return '--:--';
+                const date = new Date(seconds * 1000);
+                const hh = date.getUTCHours();
+                const mm = date.getUTCMinutes();
+                const ss = date.getUTCSeconds().toString().padStart(2, '0');
+                if (hh) {
+                    return `${hh}:${mm.toString().padStart(2, '0')}:${ss}`;
+                }
+                return `${mm}:${ss}`;
+            }
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            VideoDownloader.init();
+        });
+    </script>
+</body>
+</html>
